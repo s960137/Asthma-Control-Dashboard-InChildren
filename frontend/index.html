@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#262a2e">
+<meta name="description" content="兒童氣喘音訊 PEF 控制辨識--音訊品質與多模態模型研究DeMo">
+<title>PEF 吹氣判讀</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/static/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="/static/style.css">
+<script>try{if(localStorage.getItem("navCollapsed")==="1")document.documentElement.classList.add("nav-collapsed")}catch(e){}</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7"/><path d="M6 9.5V20h12V9.5M10 20v-5h4v5"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></symbol>
+  <symbol id="i-wave" viewBox="0 0 24 24"><path d="M3 12h3l2.5-6 4 12 3-9 2 3H21"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8.5 12 2.5 2.5 4.5-5"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.8v.2"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 15v3.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V15"/></symbol>
+  <symbol id="i-install" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M9.5 4.5v15M15.5 10l-2 2 2 2"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 5h16l-6 7v6l-4 2v-8z"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-pill" viewBox="0 0 24 24"><rect x="3.5" y="9" width="17" height="6" rx="3" transform="rotate(-35 12 12)"/><path d="m9.6 8.6 4.8 6.8"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.5"/></symbol>
+  <symbol id="i-call" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4 2.5 20h19z"/><path d="M12 10v4.5M12 17.2v.2"/></symbol>
+  <symbol id="i-bag" viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="13" rx="2"/><path d="M9 7V5h6v2M12 11v5M9.5 13.5h5"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 19h16M7 16v-5M12 16V7M17 16v-8"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .5-8 5.5 5.5 0 0 0-10.6 1.5A3.3 3.3 0 0 0 7 18z"/></symbol>
+  <symbol id="i-cloud-sun" viewBox="0 0 24 24"><path d="M8 5.5a3.5 3.5 0 0 1 5.4 1.4M4.5 9.5h-1M6 4.5l-.7-.7"/><path d="M8 19h9a3.6 3.6 0 0 0 .4-7.2 5 5 0 0 0-9.6 1.4A3 3 0 0 0 8 19z"/></symbol>
+  <symbol id="i-rain" viewBox="0 0 24 24"><path d="M7 15h10a4 4 0 0 0 .5-8 5.5 5.5 0 0 0-10.6 1.5A3.3 3.3 0 0 0 7 15z"/><path d="M8.5 18l-1 2.5M12.5 18l-1 2.5M16.5 18l-1 2.5"/></symbol>
+  <symbol id="i-storm" viewBox="0 0 24 24"><path d="M7 14h10a4 4 0 0 0 .5-8 5.5 5.5 0 0 0-10.6 1.5A3.3 3.3 0 0 0 7 14z"/><path d="m12.5 15-2 3.5h3l-2 3.5"/></symbol>
+  <symbol id="i-fog" viewBox="0 0 24 24"><path d="M4 9h16M3 13h18M5 17h14"/></symbol>
+  <symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/></symbol>
+  <symbol id="i-umbrella" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 18 0zM12 12v6.5a2 2 0 0 1-4 0M12 3v0"/></symbol>
+  <symbol id="i-shirt" viewBox="0 0 24 24"><path d="M8.5 4 4 6.5l2 4 2-1V20h8V9.5l2 1 2-4L15.5 4a3.5 3.5 0 0 1-7 0z"/></symbol>
+  <symbol id="i-lungs" viewBox="0 0 24 24"><path d="M12 4v8M12 10c-1.5 0-2.5 1-2.5 2.5V19c0 1-1 1.5-2 1.5-2 0-3.5-1.5-3.5-4.5 0-3.5 1.5-7 3.5-8.5 1-.8 2.5-.5 2.5 1M12 10c1.5 0 2.5 1 2.5 2.5V19c0 1 1 1.5 2 1.5 2 0 3.5-1.5 3.5-4.5 0-3.5-1.5-7-3.5-8.5-1-.8-2.5-.5-2.5 1"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.1-5M19 4v4h-4"/></symbol>
+</svg>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="mark" aria-hidden="true"><svg><use href="#i-wave"/></svg></span>
+    <div><b>PEF 吹氣判讀</b><small>兒童吹氣音訊 × 多模態深度學習</small></div>
+  </div>
+  <div class="top-actions">
+    <span class="chip" id="modelChip">模型讀取中</span>
+    <span class="chip chip-warn">論文研究　非醫療器材</span>
+    <button class="btn btn-ghost hidden" id="installBtn"><svg class="ic"><use href="#i-install"/></svg>安裝 App</button>
+  </div>
+</header>
+
+<nav class="sidenav" id="sidenav" aria-label="主要導覽">
+  <div class="nav-orbs" aria-hidden="true"><i></i><i></i><i></i></div>
+  <span class="nav-glow" id="navGlow" aria-hidden="true"></span>
+  <div class="nav-head"><span class="nav-sec">功能選單</span><button type="button" class="nav-toggle" id="navToggle" aria-controls="sidenav" aria-expanded="true" aria-label="收合選單" title="收合選單"><svg class="ic"><use href="#i-panel"/></svg></button></div>
+  <a href="#home" data-view="home" class="on"><span class="nav-ic"><svg class="ic"><use href="#i-home"/></svg></span><span class="nav-t">首頁</span></a>
+  <a href="#measure" data-view="measure"><span class="nav-ic"><svg class="ic"><use href="#i-mic"/></svg></span><span class="nav-t">量測</span></a>
+  <a href="#analysis" data-view="analysis"><span class="nav-ic"><svg class="ic"><use href="#i-wave"/></svg></span><span class="nav-t">分析</span></a>
+  <a href="#verdict" data-view="verdict"><span class="nav-ic"><svg class="ic"><use href="#i-check"/></svg></span><span class="nav-t">判讀</span></a>
+  <a href="#about" data-view="about"><span class="nav-ic"><svg class="ic"><use href="#i-info"/></svg></span><span class="nav-t">說明</span></a>
+  <div class="nav-foot"><img src="/static/mascot.svg" alt="" width="40" height="40"><div><b>漂亮Amber氣喘助理</b><small>今天也要好好呼吸</small></div></div>
+</nav>
+
+<div class="page-orbs" aria-hidden="true"><i></i><i></i><i></i></div>
+<main class="content">
+  <ol class="stepper" id="steps" aria-label="流程狀態">
+    <li data-k="rec"><i></i>錄音</li><li data-k="l1"><i></i>第一層 吹氣偵測</li><li data-k="l2"><i></i>第二層 品質篩選</li>
+    <li data-k="model"><i></i>模型判讀</li><li data-k="l3"><i></i>第三層 信心</li><li data-k="out"><i></i>結果</li>
+  </ol>
+
+  <!-- 首頁 -->
+  <section class="view on" id="v-home">
+    <figure class="banner glass-l">
+      <img src="/static/assets/hero.jpg" alt="氣喘守護・呼吸無憂：護理師、醫師與小病童的插圖" width="1600" height="893" decoding="async" fetchpriority="high">
+      <figcaption><b>錄一口吹氣，三層防護把關</b><span>手機吹氣音訊 × 多模態深度學習，判讀兒童 PEF 控制區間。</span><ol><li><i>1</i>吹氣偵測</li><li><i>2</i>品質篩選</li><li><i>3</i>信心把關</li></ol><a class="btn btn-accent" href="#measure" data-go="measure"><svg class="ic"><use href="#i-mic"/></svg>開始量測</a></figcaption>
+    </figure>
+    <div class="home-grid">
+      <article class="panel edu" id="eduCard">
+        <div class="panel-h"><h2>漂亮Amber氣喘助理</h2><span class="hint" id="eduTag">衛教小知識</span></div>
+        <div class="edu-body">
+          <div class="m-fig big" id="homeMascot" aria-hidden="true"></div>
+          <div class="edu-chat">
+            <div class="m-bubble edu-bubble" id="eduSay" aria-live="polite"><b id="eduTitle">嗨，我是漂亮Amber氣喘助理！</b><p id="eduText">我會在這裡分享氣喘衛教小知識。</p></div>
+            <div class="edu-ctrl">
+              <button class="round-btn" id="eduPrev" aria-label="上一則"><svg class="ic"><use href="#i-chev"/></svg></button>
+              <div class="edu-dots" id="eduDots" role="tablist" aria-label="衛教訊息"></div>
+              <button class="round-btn" id="eduNext" aria-label="下一則"><svg class="ic"><use href="#i-chev"/></svg></button>
+            </div>
+            <p class="aux edu-src" id="eduSrc"></p>
+          </div>
+        </div>
+      </article>
+      <article class="panel air" id="airCard">
+        <div class="panel-h"><h2>空氣品質</h2><label class="place"><span>地點</span><select id="pmPlace">
+                    <option value="geo">目前位置</option>
+                    <option value="25.04,121.56">台北市</option><option value="25.01,121.46">新北市</option>
+                    <option value="24.99,121.30">桃園市</option><option value="24.80,120.97">新竹市</option>
+                    <option value="24.15,120.67">台中市</option><option value="24.08,120.54">彰化縣</option>
+                    <option value="23.48,120.45">嘉義市</option><option value="22.99,120.21">台南市</option>
+                    <option value="22.63,120.30">高雄市</option><option value="22.67,120.49">屏東縣</option>
+                    <option value="24.75,121.75">宜蘭縣</option><option value="23.99,121.60">花蓮縣</option>
+                    <option value="22.76,121.14">台東縣</option>
+                  </select></label></div>
+        <div class="air-main">
+          <div><span class="air-l">PM2.5</span><b class="num" id="aPm25">--</b><span class="u">µg/m³</span></div>
+          <span class="tag zx" id="aTag">尚未查詢</span>
+        </div>
+        <div class="aqi-scale" aria-hidden="true"><i id="aMark"></i></div>
+        <div class="aqi-legend"><span>良好</span><span>普通</span><span>敏感族群</span><span>不健康</span></div>
+        <dl class="air-kv">
+          <div><dt>PM10</dt><dd class="num" id="aPm10">--</dd></div>
+          <div><dt>AQI（美國標準）</dt><dd class="num" id="aAqi">--</dd></div>
+          <div><dt>資料時間</dt><dd class="num" id="aTime">--</dd></div>
+        </dl>
+        <p class="air-msg" id="aMsg">選擇地點後按「取得」，同時更新空氣品質與天氣。</p>
+        <div class="air-foot"><button class="btn" id="airBtn"><svg class="ic"><use href="#i-refresh"/></svg>取得</button>
+          <span class="aux">Open-Meteo（CAMS 模式估計值，非測站實測）</span></div>
+      </article>
+    </div>
+      <section class="weather" id="weather" data-spot>
+        <div class="orbs" aria-hidden="true"><i class="o1"></i><i class="o2"></i><i class="o3"></i></div>
+        <div class="rain" aria-hidden="true"></div>
+        <div class="w-head">
+          <div><b>今日天氣</b><span id="wPlace">尚未取得</span></div>
+          <button class="glass-btn" id="wBtn"><svg class="ic"><use href="#i-refresh"/></svg><span>取得天氣</span></button>
+        </div>
+        <div class="w-main">
+          <div class="w-temp"><span class="num sk" id="wTemp">--</span><sup>°</sup>
+            <div class="w-cond"><svg class="ic" id="wIcon"><use href="#i-cloud"/></svg><span class="sk" id="wCond">--</span><span class="sk" id="wFeel">體感 --°</span></div></div>
+          <dl class="w-side">
+            <div><dt>最高</dt><dd class="num sk" id="wMax">--°</dd></div>
+            <div><dt>最低</dt><dd class="num sk" id="wMin">--°</dd></div>
+            <div><dt>UV</dt><dd class="num sk" id="wUv">--</dd></div>
+            <div><dt>濕度</dt><dd class="num sk" id="wHum">--%</dd></div>
+          </dl>
+        </div>
+        <div class="w-tips" id="wTips">
+          <div class="glass tip"><svg class="ic"><use href="#i-umbrella"/></svg><b class="sk">--</b><small class="sk">--</small></div>
+          <div class="glass tip"><svg class="ic"><use href="#i-shirt"/></svg><b class="sk">--</b><small class="sk">--</small></div>
+          <div class="glass tip"><svg class="ic"><use href="#i-lungs"/></svg><b class="sk">--</b><small class="sk">--</small></div>
+        </div>
+        <div class="glass w-hours" id="wHours"></div>
+        <p class="w-src">天氣資料：Open-Meteo 預報（每小時更新）｜生活提醒為一般說明，與模型判讀無關</p>
+      </section>
+  </section>
+
+  <!-- 量測 -->
+  <section class="view" id="v-measure">
+    <div class="grid-measure">
+      <div class="panel">
+        <div class="panel-h"><h2>受測者資料</h2><span class="hint"></span></div>
+        <div class="form">
+          <label>年齡<span class="unit">歲</span><input id="age" type="number" inputmode="numeric" min="3" max="80" value="10"></label>
+          <label>性別<select id="sex"><option value="male">男</option><option value="female">女</option></select></label>
+          <label>身高<span class="unit">cm</span><input id="height" type="number" inputmode="decimal" min="80" max="210" value="140"></label>
+          <label>體重<span class="unit">kg</span><input id="weight" type="number" inputmode="decimal" min="10" max="150" value="35"></label>
+          <label class="wide">流速計實測 PEF<span class="unit">L/min，選填</span><input id="truePef" type="number" inputmode="decimal" min="0" max="900" placeholder="有實測值時填寫"></label>
+        </div>
+        <dl class="stat-row">
+          <div><dt>預估 PEF</dt><dd><span class="num" id="predPef">—</span><small>L/min</small></dd></div>
+          <div><dt>實際 PEF 控制區間</dt><dd id="trueZone"><span class="muted">未填實測值</span></dd></div>
+        </dl>
+        <p class="aux">基本資料只用於計算預估 PEF值（控制區間的分母）；模型只依吹氣聲判讀。</p>
+        <div class="guide-chat" id="guide">
+          <div class="m-fig" id="mascotFig" aria-hidden="true"></div>
+          <div class="m-bubble" id="mascotSay" aria-live="polite">嗨，我是漂亮Amber氣喘助理！填好基本資料後按下錄音，對著麥克風用力吹一口氣。</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-h"><h2>吹氣錄音</h2><span class="hint" id="recStatus">按下錄音後，對麥克風用力吹一口氣</span></div>
+        <div class="rec-row">
+          <button class="rec-btn" id="recBtn" aria-label="開始錄音"><span class="rec-core"><svg class="ic"><use href="#i-mic"/></svg></span></button>
+          <div class="rec-meta">
+            <div class="num big" id="recTimer">0.0<small> 秒</small></div>
+            <div class="aux" id="recHint">最長 12 秒，會自動停止</div>
+          </div>
+          <label class="btn btn-ghost upload"><svg class="ic"><use href="#i-upload"/></svg>上傳音檔<input id="fileInput" type="file" accept="audio/*,.wav,.mp3,.m4a"></label>
+        </div>
+        <div class="live">
+          <div class="live-h"><span>即時波形</span><span class="dot" id="liveDot"></span></div>
+          <canvas id="liveWave" width="1200" height="120"></canvas>
+          <div class="live-h"><span>即時頻譜</span><span class="aux">0–8 kHz</span></div>
+          <canvas id="liveSpec" width="1200" height="180"></canvas>
+        </div>
+        <div class="live-fb" aria-live="polite">
+          <div class="fb-cell"><span class="fb-l">環境噪音</span><b class="num" id="fbNoise">—</b><span class="tag zx" id="fbNoiseTag">待錄音</span></div>
+          <div class="fb-cell"><span class="fb-l">目前聲音</span><b id="fbState">—</b><span class="tag zx" id="fbStateTag">待錄音</span></div>
+          <div class="fb-cell wide"><span class="fb-l">累計吹氣時間</span>
+            <div class="progress"><div class="progress-f" id="fbBlowBar"></div><i style="left:70%"></i></div>
+            <span class="num" id="fbBlow">0.0 / 0.7 秒以上</span></div>
+          <div class="fb-cell wide"><span class="fb-l">音量</span><div class="meter"><div class="meter-f" id="fbLevel"></div></div><span class="tag zx hidden" id="fbClip">音量過大</span></div>
+        </div>
+        <p class="aux">是否可判讀，以第一、二層的結果為準。</p>
+      </div>
+    </div>
+    <div class="summary hidden" id="summaryBar"></div>
+    <div class="panel hidden" id="feedbackPanel">
+      <div class="panel-h"><h2>本次錄音回饋</h2><span class="hint">依第一層、第二層結果</span></div>
+      <ul class="fb-list" id="feedbackList"></ul>
+    </div>
+  </section>
+
+  <!-- 分析 -->
+  <section class="view" id="v-analysis">
+    <div class="empty" id="analysisEmpty"><img src="/static/mascot.svg" alt="" width="96" height="126"><span>還沒有分析結果，先到「量測」吹一口氣吧！</span></div>
+    <div class="grid-2 hidden" id="analysisBody">
+      <div class="panel">
+        <div class="panel-h"><h2>第一層｜吹氣偵測</h2><span class="tag" id="l1Tag"></span></div>
+        <p class="aux">依聲音質地（寬頻、無音高）選出吹氣</p>
+        <canvas id="l1Wave" width="900" height="140"></canvas>
+        <canvas id="l1Score" width="900" height="110"></canvas>
+        <div class="kv" id="l1Info"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-h"><h2>第二層｜錄音品質篩選</h2><span class="tag" id="l2Tag"></span></div>
+        <p class="aux">整段錄音的能量曲線；虛線為門檻（背景能量 + 12 dB）。</p>
+        <canvas id="l2Energy" width="900" height="160"></canvas>
+        <div class="checks" id="l2Checks"></div>
+      </div>
+      <div class="panel span-2">
+        <div class="panel-h"><h2>模型輸入</h2><span class="hint">64 頻帶對數梅爾時頻圖　逐錄音標準化　固定 128 框</span></div>
+        <canvas id="melCanvas" width="1400" height="230"></canvas>
+        <div class="kv" id="inputInfo"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 判讀 -->
+  <section class="view" id="v-verdict">
+    <div class="empty" id="verdictEmpty"><img src="/static/mascot.svg" alt="" width="96" height="126"><span>還沒有分析結果，先到「量測」吹一口氣吧！</span></div>
+    <div id="verdictBody" class="hidden">
+      <article class="panel hero">
+        <header class="hero-h">
+          <div><h2>本次判讀</h2><span class="hint" id="heroMeta"></span></div>
+          <div class="adv-wrap">
+            <button class="btn" id="advBtn" aria-expanded="false" aria-controls="advPanel"><svg class="ic"><use href="#i-sliders"/></svg>進階判定設定</button>
+            <div class="popover hidden" id="advPanel" role="dialog" aria-label="進階判定設定">
+              <div class="pop-row">
+                <span class="field-l">判定設定</span>
+                <div class="segmented" id="settingSeg" role="radiogroup">
+                  <button data-w="1" class="on" role="radio" aria-checked="true">A｜重視準確率</button>
+                  <button data-w="3" role="radio" aria-checked="false">B｜重視控制不佳</button>
+                </div>
+                <p class="aux">設定 B 將控制不佳的分數乘以 3 後重新正規化；兩種設定使用同一組模型權重。</p>
+              </div>
+              <div class="pop-row">
+                <label class="switch"><input type="checkbox" id="l3Enable"><span class="track"></span>第三層：信心門檻</label>
+                <div class="tau off" id="tauWrap"><input id="tau" type="range" min="0.34" max="0.95" step="0.01" value="0.60" disabled><span class="num" id="tauVal">τ 0.60</span></div>
+                <p class="aux">信心分數低於 τ 時不輸出判定。</p>
+              </div>
+              <div class="pop-row">
+                <label class="pop-l"><span class="field-l">判讀模型</span><select id="modelSel"></select></label>
+              </div>
+            </div>
+          </div>
+        </header>
+        <div class="hero-body">
+          <div class="hero-left">
+            <svg class="gauge" id="gauge" viewBox="0 0 260 150" role="img" aria-label="PEF 控制區間儀表">
+              <path class="arc a2" d="M30 130 A100 100 0 0 1 78.6 44.3"/>
+              <path class="arc a1" d="M83.6 41.5 A100 100 0 0 1 176.4 41.5"/>
+              <path class="arc a0" d="M181.4 44.3 A100 100 0 0 1 230 130"/>
+              <text x="40" y="146" class="g-l">控制不佳</text><text x="130" y="20" class="g-l" text-anchor="middle">部分控制</text><text x="220" y="146" class="g-l" text-anchor="end">控制良好</text>
+              <g class="needle" id="needle"><line x1="130" y1="130" x2="130" y2="52"/><circle cx="130" cy="130" r="7"/></g>
+            </svg>
+            <div class="hero-zone"><b id="heroZone"></b><span class="num" id="heroConf"></span></div>
+            <span class="src-tag">來源：吹氣錄音・模型判讀</span>
+            <p class="hero-msg" id="heroMsg"></p>
+          </div>
+          <dl class="hero-metrics">
+            <div><dt>預估 PEF</dt><dd><span class="num big" id="mPred">—</span><span class="u">L/min</span></dd><small id="mPredSub"></small></div>
+            <div><dt>實測 PEF 對照<span class="src-tag inst">流速計</span></dt><dd id="mTrue"></dd><small id="mTrueSub"></small></div>
+            <div><dt>量測當下 PM2.5</dt><dd id="mPm"><span class="muted">尚未查詢</span></dd><small id="mPmSub"></small><button class="link" id="pmBtn">更新空氣品質</button></div>
+          </dl>
+        </div>
+      </article>
+
+      <div class="grid-2">
+        <section class="panel">
+          <div class="panel-h"><h2>個人 PEF 區間量尺</h2><span class="hint">實測 PEF ÷ 預估 PEF</span></div>
+          <div id="pefScale"></div>
+        </section>
+        <section class="panel">
+          <div class="panel-h"><h2>衛教行動建議</h2><span class="hint">一般衛教，以個人行動計畫為準</span></div>
+          <ul class="actions" id="actionList"></ul>
+        </section>
+      </div>
+
+      <details class="panel dev" id="devDetails">
+        <summary><span>檢視多模態模型推論細節（DenseNet201 vs EfficientNet-B0）</span><svg class="ic chev"><use href="#i-chev"/></svg></summary>
+        <div class="dev-body">
+          <div class="legend" id="devLegend"></div>
+          <div id="devChart"></div>
+          <div class="dev-rows" id="devRows"></div>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- 說明 -->
+  <section class="view" id="v-about">
+    <article class="panel demo" id="demo" data-step="0">
+      <div class="demo-scene">
+        <span class="demo-tag">示意</span>
+        <div class="m-bubble demo-bubble" id="demoSay" aria-live="polite">嗨！按下「看吹氣示範」，帶你測一次。</div>
+        <div class="m-fig demo-amber" id="demoMascot" aria-hidden="true"></div>
+        <div class="demo-air" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="demo-mp" aria-hidden="true"><i></i></div>
+        <div class="demo-phone" aria-hidden="true">
+          <span class="ph-notch"></span>
+          <div class="ph-screen">
+            <div class="ph-state s0"><span class="ph-mic"><svg class="ic"><use href="#i-mic"/></svg></span><b>準備好就開始</b><small>對著吹嘴用力吹一口氣</small></div>
+            <div class="ph-state s1"><b><i class="rec-dot"></i>錄音中…</b><svg class="ph-wave" viewBox="0 0 120 60"><path d="M0 30 L14 30 L18 26 L22 34 L26 22 L30 38 L34 14 L38 46 L42 8 L46 52 L50 6 L54 54 L58 10 L62 50 L66 14 L70 46 L74 18 L78 42 L82 22 L86 38 L90 26 L94 34 L98 28 L102 32 L106 30 L120 30"/></svg><small>保持吹氣到底</small></div>
+            <div class="ph-state s2"><b>檢查錄音</b><ul class="ph-checks"><li>夠長</li><li>夠清楚</li><li>夠完整</li></ul><span class="pill good">這次錄音可以分析</span></div>
+            <div class="ph-state s3"><b>本次結果</b><span class="pill good">可顯示結果</span><div class="ph-zone"><i></i>部分控制</div><small></small></div>
+          </div>
+          <span class="ph-mic-hole"></span>
+        </div>
+      </div>
+      <div class="demo-copy">
+        <span class="eyebrow">衛教示範</span>
+        <h2>吹完之後，會發生什麼？</h2>
+        <p>漂亮Amber氣喘助理帶你看，手機怎麼從吹氣聲一步步產生結果。</p>
+        <div class="demo-actions">
+          <button class="btn btn-accent" id="demoPlay"><svg class="ic"><use href="#i-play"/></svg><span>看吹氣示範</span></button>
+          <a class="btn" href="#measure" data-go="measure"><svg class="ic"><use href="#i-mic"/></svg>直接開始量測</a>
+        </div>
+        <p class="aux">畫面為示意，量測時手機搭配輔助吹嘴收音。</p>
+      </div>
+    </article>
+
+    <ol class="steps3" id="steps3">
+      <li data-k="1">
+        <button class="s3-head" type="button"><span class="s3-n">1</span><b>吹一次</b></button>
+        <p>看完示範，按下錄音，對著吹嘴用力吹一口氣。</p>
+        <div class="s3-vis"><span class="s3-ic"><svg class="ic"><use href="#i-mic"/></svg></span><span class="s3-ic"><svg class="ic"><use href="#i-phone"/></svg></span><small>手機收音</small></div>
+      </li>
+      <li data-k="2">
+        <button class="s3-head" type="button"><span class="s3-n">2</span><b>檢查錄音</b></button>
+        <p>系統先確認有沒有吹氣，以及錄音夠長、夠清楚、夠完整。</p>
+        <div class="s3-vis col">
+          <svg class="s3-wave" viewBox="0 0 120 60" aria-hidden="true"><path d="M0 30 L14 30 L18 26 L22 34 L26 22 L30 38 L34 14 L38 46 L42 8 L46 52 L50 6 L54 54 L58 10 L62 50 L66 14 L70 46 L74 18 L78 42 L82 22 L86 38 L90 26 L94 34 L98 28 L102 32 L106 30 L120 30"/></svg>
+          <span class="pill good">這次錄音可以分析</span>
+          <span class="pill warn">背景聲較大，請再錄一次</span>
+          <small class="tag-demo"></small>
+        </div>
+      </li>
+      <li data-k="3">
+        <button class="s3-head" type="button"><span class="s3-n">3</span><b>看結果</b></button>
+        <p>先告訴你這次有沒有可顯示的結果，再看 PEF 控制區間。</p>
+        <div class="s3-vis col">
+          <div class="s3-result"><span class="pill good">可顯示結果</span><b><i></i>部分控制</b><small class="tag-demo"></small></div>
+          <button class="btn" id="learnResult" type="button">了解結果</button>
+        </div>
+      </li>
+    </ol>
+
+    <section class="panel parent" id="parentGuide">
+      <div class="panel-h"><div><h2>給家長：結果怎麼看</h2><span class="hint">系統會確認錄音是否可用，再決定能否提供結果。</span></div></div>
+      <div class="outcomes">
+        <div class="oc ok"><svg class="ic"><use href="#i-check"/></svg><b>已提供判讀結果</b><p>錄音通過檢查，畫面顯示 PEF 控制區間：控制良好、部分控制或控制不佳。</p><span class="src">來源：吹氣錄音・模型判讀</span></div>
+        <div class="oc redo"><svg class="ic"><use href="#i-refresh"/></svg><b>請再錄一次</b><p>沒有偵測到吹氣、吹氣太短，或背景聲太大。照畫面上的建議再吹一次即可。</p><span class="src">不顯示判讀結果</span></div>
+        <div class="oc hold"><svg class="ic"><use href="#i-shield"/></svg><b>這次無法提供判讀結果</b><p>錄音可以用，但模型把握不夠（啟用信心門檻時）。建議再吹一次，或改用流速計量測。</p><span class="src">不顯示判讀結果</span></div>
+      </div>
+      <div class="sources">
+        <div><span class="s-k">模型判讀</span><p>依這次的吹氣聲推估 PEF 控制區間，是本研究的模型輸出。</p></div>
+        <div><span class="s-k inst">實測 PEF</span><p>用流速計量到的數值，有填寫時才會在判讀頁並列對照。</p></div>
+      </div>
+      <div class="zones-wrap">
+        <div class="kpi-h"><b>PEF 控制區間怎麼分</b><span class="hint">實測 PEF ÷ 預估 PEF</span></div>
+        <div class="spectrum"><i class="s2"></i><i class="s1"></i><i class="s0"></i></div>
+        <div class="spectrum-l"><span>0%</span><span style="left:38.5%">50%</span><span style="left:61.5%">80%</span><span style="left:100%">130%</span></div>
+        <ul class="zone-def">
+          <li><span class="dot d0"></span>控制良好<b class="num">≥ 80%</b></li>
+          <li><span class="dot d1"></span>部分控制<b class="num">50–80%</b></li>
+          <li><span class="dot d2"></span>控制不佳<b class="num">&lt; 50%</b></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="panel notice-strip">
+        <div class="notes">
+          <div><svg class="ic"><use href="#i-shield"/></svg><span><b>研究原型・非醫療器材</b>結果不能取代醫師診斷，衛教內容為一般說明。</span></div>
+          <div><svg class="ic"><use href="#i-mic"/></svg><span><b>收音環境</b>模型以兒童於門診使用手機與輔助吹嘴錄製之吹氣訓練；筆電收音僅供展示流程。</span></div>
+          <div><svg class="ic"><use href="#i-info"/></svg><span><b>資料處理</b>錄音只在本機記憶體中分析，不保存。「漂亮Amber氣喘助理」為本專案原創。</span></div>
+        </div>
+    </section>
+
+    <details class="panel tech" id="techDetails">
+      <summary><span><b>查看技術與研究資料</b><small>系統架構、資料流程與模型效能</small></span><svg class="ic chev"><use href="#i-chev"/></svg></summary>
+      <div class="tech-body">
+    <section class="arch">
+      <div class="panel-h"><div><h2>系統架構</h2><span class="hint">三層防護 × 多模態推論</span></div><span class="hint">點選或移到各階段，查看技術門檻</span></div>
+      <div class="pipe" id="pipe">
+        <button class="node" data-n="0"><svg class="ic"><use href="#i-phone"/></svg><b>手機吹氣音訊</b><small>資料來源</small></button>
+        <span class="flow-line" aria-hidden="true"><i></i></span>
+        <button class="node" data-n="1"><svg class="ic"><use href="#i-wave"/></svg><b>吹氣事件偵測</b><small>第一層</small></button>
+        <span class="flow-line" aria-hidden="true"><i></i></span>
+        <button class="node" data-n="2"><svg class="ic"><use href="#i-filter"/></svg><b>錄音品質篩選</b><small>第二層</small></button>
+        <span class="flow-line" aria-hidden="true"><i></i></span>
+        <button class="node" data-n="3"><svg class="ic"><use href="#i-cpu"/></svg><b>多模態深度學習</b><small>模型推論</small></button>
+        <span class="flow-line" aria-hidden="true"><i></i></span>
+        <button class="node" data-n="4"><svg class="ic"><use href="#i-shield"/></svg><b>信心門檻把關</b><small>第三層</small></button>
+      </div>
+      <div class="node-detail" id="nodeDetail" aria-live="polite"></div>
+    </section>
+        <div class="bento two">
+      <section class="panel kpi">
+        <div class="kpi-h"><h2>臨床資料流程</h2><span class="hint">90 位兒童、237 次就診</span></div>
+        <div class="funnel">
+          <div class="f-row"><span>已配對錄音</span><div class="f-bar"><i style="--w:100%"></i></div><b class="num" data-count="960">0</b></div>
+          <div class="f-row"><span>吹氣事件（第一層）</span><div class="f-bar"><i style="--w:98.3%"></i></div><b class="num" data-count="944">0</b></div>
+          <div class="f-row hl"><span>通過品質篩選（第二層）</span><div class="f-bar"><i style="--w:54%"></i></div><b class="num" data-count="518">0</b></div>
+        </div>
+        <p class="aux">品質篩選保留 <b class="num" data-count="54.9" data-dec="1">0</b>% 的吹氣事件，作為模型訓練與評估資料。</p>
+      </section>
+      <section class="panel kpi">
+        <div class="kpi-h"><h2>模型效能</h2><span class="hint">Log-Mel × DenseNet201 多模態</span></div>
+        <div class="rings">
+          <figure class="ring" style="--p:76.92"><svg viewBox="0 0 100 100"><circle class="r-bg" cx="50" cy="50" r="42"/><circle class="r-fg" cx="50" cy="50" r="42"/></svg>
+            <figcaption><b class="num"><span data-count="76.9" data-dec="1">0</span>%</b><span>準確率</span><small>單次切分 80/20</small></figcaption></figure>
+          <figure class="ring" style="--p:54.98"><svg viewBox="0 0 100 100"><circle class="r-bg" cx="50" cy="50" r="42"/><circle class="r-fg" cx="50" cy="50" r="42"/></svg>
+            <figcaption><b class="num" data-count="0.55" data-dec="2">0</b><span>Macro F1</span><small>五折交叉驗證</small></figcaption></figure>
+        </div>
+      </section>
+        </div>
+      </div>
+    </details>
+  </section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>

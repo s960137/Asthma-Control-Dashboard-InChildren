@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Model weights (trained on clinical data, not public)
+models/*.pt
+models/*.pth
+
+# Local verification data (contains private paths)
+backend/ref_preproc.json
+
+# Audio: only the synthetic demo is allowed
+samples/*
+!samples/synthetic_blow.wav
+*.mp3
+*.m4a
+
+# Local notes
+DEV_HANDOFF.md
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
