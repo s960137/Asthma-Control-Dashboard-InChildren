@@ -26,3 +26,9 @@ Thumbs.db
 .vscode/
 .idea/
 *.log
+
+# Local tools (screenshot scripts)
+tools_local/
+
+# GitHub Pages build output
+_site/

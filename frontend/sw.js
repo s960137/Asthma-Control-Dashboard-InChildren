@@ -1,8 +1,8 @@
 // 介面外殼離線可開；分析一律走網路（需要本機後端）
-const CACHE = "pef-shell-v13";
+const CACHE = "pef-shell-v14";
 const SHELL = ["/", "/static/style.css", "/static/app.js", "/manifest.webmanifest",
   "/static/icons/icon-192.png", "/static/icons/icon-512.png",
-  "/static/mascot.svg", "/static/edu.json", "/static/assets/hero.jpg"];
+  "/static/mascot.svg", "/static/edu.json", "/static/assets/hero.jpg", "/static/local_analysis.js"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener("activate", (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))));

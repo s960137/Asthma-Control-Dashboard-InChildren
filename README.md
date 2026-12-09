@@ -18,8 +18,16 @@
 <img alt="Research prototype" src="https://img.shields.io/badge/狀態-研究原型・非醫療器材-e6007e">
 </p>
 
+<a href="https://s960137.github.io/Asthma-Control-Dashboard-InChildren/"><img alt="立即線上試用" src="https://img.shields.io/badge/%E2%96%B6%20%E7%AB%8B%E5%8D%B3%E7%B7%9A%E4%B8%8A%E8%A9%A6%E7%94%A8-Live%20Demo-e6007e?style=for-the-badge"></a>
+
+**手機或電腦點開就能用：允許麥克風 → 對著手機吹一口氣 → 馬上看到錄音品質檢查。**<br>
+<sub>線上試用版在瀏覽器中執行吹氣偵測與品質篩選；PEF 控制區間的模型判讀需下載專案在本機執行（<a href="#-線上試用版">說明</a>）。</sub>
+
+<br>
+
+<a href="#-線上試用版">線上試用</a> ·
 <a href="#-畫面展示">Demo畫面</a> ·
-<a href="#-適用情境">使用情境</a> ·
+<a href="#-使用情境">使用情境</a> ·
 <a href="#-三層防護流程">三層防護流程</a> ·
 <a href="#-快速開始">快速開始</a> ·
 <a href="#-安裝成-app-pwa">安裝成 App</a>
@@ -38,6 +46,25 @@
 本專案把碩論研究流程做成一套**可直接操作的 Dashboard／PWA**：孩子對著手機（搭配輔助吹嘴）吹一口氣，系統會先確認錄音裡真的有吹氣、錄音品質OK，再由多模態模型（時頻圖＋高頻能量特徵）判讀 **控制良好／部分控制／控制不佳** 三個 PEF 控制狀況，並依結果給出一般衛教建議。
 
 介面由我寶寶擔任 **「漂亮Amber氣喘助理」** 陪伴孩子完成每一步：首頁輪播氣喘衛教、提醒當地空氣品質與天氣；量測時即時告訴孩子「吹得夠不夠久、環境吵不吵」。
+
+## 🌐 線上試用版
+
+👉 **https://s960137.github.io/Asthma-Control-Dashboard-InChildren/**
+
+不用安裝、不用帳號，手機或電腦用瀏覽器打開即可。第一次按錄音時請允許使用麥克風。
+
+| | 線上試用版（GitHub Pages） | 本機完整版 |
+|---|:---:|:---:|
+| 首頁衛教、空氣品質、天氣、說明頁 | ✅ | ✅ |
+| 錄音、即時波形與頻譜、吹氣回饋 | ✅ | ✅ |
+| 第一層吹氣偵測、第二層品質篩選 | ✅ 在瀏覽器中執行 | ✅ |
+| 模型輸入（梅爾時頻圖） | ✅ 在瀏覽器中執行 | ✅ |
+| **PEF 控制區間（多模態模型判讀）** | — | ✅ |
+| 安裝成 App（PWA） | ✅ | ✅ |
+
+- 線上版的第一層、第二層與論文程式使用相同的參數與步驟（`frontend/local_analysis.js`），並已與 Python 版逐段比對，吹氣片段與品質判定結果一致。
+- 模型以臨床收案資料訓練，權重不公開，所以線上版不提供 PEF 控制區間；判讀頁會顯示「錄音合格」或「請再錄一次」。
+- 錄音只在你的瀏覽器裡分析，**不會上傳到任何伺服器**。
 
 ## 🏥 使用情境
 
@@ -165,7 +192,8 @@ cd backend
 
 ## 🔒 隱私與資料
 
-- 上傳或錄下的音訊只在記憶體中分析，**後端不會存檔**。
+- 線上試用版：錄音只在瀏覽器中分析，不會離開你的裝置。
+- 本機版：上傳或錄下的音訊只在記憶體中分析，**後端不會存檔**。
 - 基本資料（年齡、身高、體重、性別）只用來計算預估 PEF，不輸入模型。
 - 查詢空氣品質與天氣時，會把座標（取到小數點後兩位）送給 Open-Meteo；不想定位可改選縣市。
 - 此庫不含任何病人真實資料。
@@ -180,12 +208,15 @@ cd backend
 │  └─ vendor/           論文原始前處理程式
 ├─ frontend/
 │  ├─ index.html  app.js  style.css
+│  ├─ local_analysis.js 線上試用版的瀏覽器端第一層、第二層與模型輸入
 │  ├─ sw.js  manifest.webmanifest  icons/
 │  ├─ mascot.svg        漂亮Amber氣喘助理 (說漂亮)
 │  ├─ edu.json          首頁衛教輪播內容
 │  └─ screenshots/      README 與 PWA 安裝畫面截圖
 ├─ models/              權重放置處（不公開）
 ├─ samples/             示範用音檔
+├─ scripts/build_pages.py   產生 GitHub Pages 線上試用版
+├─ .github/workflows/   推上 main 後自動部署線上試用版
 ├─ requirements.txt
 └─ start.bat
 ```

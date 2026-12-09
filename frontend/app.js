@@ -8,6 +8,7 @@ const ADVICE = [
 const ACCENT = "#e6007e", GRAPHITE = "#3a4046", LINE = "#e2e5e8", MUTED = "#6b737b";
 const $ = (id) => document.getElementById(id);
 const state = { w: 1, l3: false, tau: 0.6, result: null, modelKey: null };
+const STATIC = !!window.PEF_STATIC;                    // GitHub Pages 線上試用版：瀏覽器端分析、不含模型
 
 // ---------- 導覽 ----------
 function showView(v) {
@@ -88,6 +89,11 @@ $("tau").addEventListener("input", (e) => { state.tau = +e.target.value; $("tauV
 $("tauWrap").classList.add("off");
 
 async function loadStatus() {
+  if (STATIC) {
+    $("modelChip").textContent = "線上試用版・不含模型";
+    $("modelChip").title = "錄音、吹氣偵測與品質篩選在瀏覽器中執行；PEF 控制區間判讀需下載專案在本機執行";
+    return;
+  }
   try {
     const s = await (await fetch("/api/status")).json(), list = Object.values(s.models), n = list.filter((m) => m.loaded).length;
     $("modelChip").textContent = `模型 ${n}/${list.length} 已載入`;
@@ -271,7 +277,7 @@ const STEP_WORD = {        // 流程進度列的狀態文字：顏色只是輔�
   rec: { busy: "錄音中", done: "錄音已完成", fail: "太短" },
   l1: { busy: "分析中", done: "有吹氣", warn: "需確認", fail: "沒有偵測到吹氣" },
   l2: { done: "錄音可分析", fail: "需要重錄" },
-  model: { done: "已判讀" },
+  model: { done: "已判讀", skip: "線上版不含模型" },
   l3: { skip: "未啟用", done: "信心足夠", fail: "信心不足" },
   out: { done: "已提供結果", fail: "這次無法提供判讀結果" },
 };
@@ -284,8 +290,12 @@ async function analyse(blob, name) {
   $("recStatus").textContent = "分析中…";
   const fd = new FormData(); fd.append("file", blob, name.endsWith(".wav") || name.includes(".") ? name : "recording.wav");
   try {
-    const r = await fetch("/api/analyze", { method: "POST", body: fd }), j = await r.json();
-    if (!r.ok) throw new Error(j.detail || r.statusText);
+    let j;
+    if (STATIC) j = await PEFLocal.analyse(blob);
+    else {
+      const r = await fetch("/api/analyze", { method: "POST", body: fd }); j = await r.json();
+      if (!r.ok) throw new Error(j.detail || r.statusText);
+    }
     state.result = j;
     ["analysisEmpty", "verdictEmpty"].forEach((id) => $(id).classList.add("hidden"));
     ["analysisBody", "verdictBody"].forEach((id) => $(id).classList.remove("hidden"));
@@ -345,7 +355,7 @@ function renderInput() {
   ctx.save(); ctx.translate(11, h / 2 + 34); ctx.rotate(-Math.PI / 2); ctx.fillText("梅爾頻帶 1–64", 0, 0); ctx.restore();
   $("inputInfo").innerHTML = `<span>有效吹氣 <b class="num">${mi.effective_sec.toFixed(2)} 秒</b>（${Math.min(mi.frames, 128)}／128 框${mi.frames < 128 ? "，其餘補零" : ""}）</span>
     <span>1 kHz 以上高頻能量占比 <b class="num">${mi.hf_ratio.toFixed(3)}</b></span><span>z 分數 <b class="num">${mi.hf_z.toFixed(2)}</b></span>`;
-  setStep("model", Object.keys(state.result.models).length ? "done" : "");
+  setStep("model", Object.keys(state.result.models).length ? "done" : STATIC ? "skip" : "");
 }
 
 // ---------- 判讀 ----------
@@ -366,10 +376,7 @@ const pct = (v) => (v * 100).toFixed(1) + "%";
 function renderVerdict() {
   if (!state.result) return;
   const r = state.result, ms = r.models, keys = Object.keys(ms);
-  if (!keys.length) {
-    $("heroZone").textContent = "尚未載入模型"; $("heroConf").textContent = ""; $("heroMsg").textContent = "請把權重檔放到 models 資料夾後重新啟動。";
-    return;
-  }
+  if (!keys.length) { renderNoModel(r); return; }
   const sel = $("modelSel");
   if (sel.options.length !== keys.length) sel.innerHTML = keys.map((k) => `<option value="${k}">${SHORT[k] || k} 多模態</option>`).join("");
   if (!keys.includes(state.modelKey)) state.modelKey = keys[0];
@@ -399,6 +406,27 @@ function renderVerdict() {
 
   $("summaryBar").classList.remove("hidden");
   $("summaryBar").innerHTML = `<span>最近一次結果</span>${gate ? tag("x", "不輸出判定") : tag(main.k)}<span class="muted">${gate || `信心 ${pct(main.conf)}`}</span>
+    <a class="btn" href="#verdict" onclick="event.preventDefault();showView('verdict')">查看判讀</a>`;
+}
+function renderNoModel(r) {                            // 沒有模型（線上試用版或未放權重）：只呈現錄音品質
+  const l1ok = r.layer1.flag !== "no_blow", l2ok = r.layer2.checks.all_pass;
+  const gate = !l1ok ? "第一層未偵測到吹氣" : !l2ok ? "第二層錄音品質未通過" : null;
+  setStep("l3", "skip"); setStep("out", gate ? "fail" : "");
+  const g = $("gauge"); g.classList.add("off"); g.querySelectorAll(".arc").forEach((a) => a.classList.remove("on"));
+  $("heroMeta").textContent = STATIC ? "線上試用版　錄音品質檢查" : "模型尚未載入";
+  $("heroZone").className = "zx"; $("heroConf").textContent = "";
+  if (gate) { $("heroZone").textContent = "請再錄一次"; $("heroMsg").textContent = `${gate}，建議重新吹氣。`; }
+  else {
+    $("heroZone").textContent = "錄音合格";
+    $("heroMsg").textContent = STATIC ? "這段錄音可以判讀。線上試用版不含模型，PEF 控制區間請下載專案在本機執行。"
+      : "請把權重檔放到 models 資料夾後重新啟動。";
+  }
+  renderMetrics(null); renderScale(null); renderActions(gate ? null : "ok");
+  $("devLegend").innerHTML = `<span class="muted">${STATIC ? "線上試用版不含模型，沒有推論細節" : "模型尚未載入"}</span>`;
+  $("devChart").innerHTML = ""; $("devRows").innerHTML = ""; $("devDetails").classList.add("hidden");
+  const src = document.querySelector("#v-verdict .src-tag:not(.inst)"); if (src) src.textContent = "來源：吹氣錄音・品質檢查";
+  $("summaryBar").classList.remove("hidden");
+  $("summaryBar").innerHTML = `<span>最近一次結果</span>${gate ? tag("x", "請再錄一次") : tag(0, "錄音合格")}<span class="muted">${gate || (STATIC ? "線上試用版不含模型" : "模型尚未載入")}</span>
     <a class="btn" href="#verdict" onclick="event.preventDefault();showView('verdict')">查看判讀</a>`;
 }
 function renderMetrics(k) {
@@ -433,6 +461,7 @@ const ACTIONS = {
   1: [["i-pill", "依行動計畫使用緩解藥物"], ["i-eye", "留意咳嗽、喘鳴與夜間症狀"], ["i-call", "24–48 小時未改善，請聯絡醫師"]],
   2: [["i-pill", "立即依行動計畫使用緩解藥物"], ["i-alert", "呼吸困難或用藥無效，立即就醫或撥打 119"], ["i-bag", "就醫時攜帶目前使用的藥物"]],
   x: [["i-mic", "到安靜處，嘴巴靠近麥克風"], ["i-wave", "深吸一口氣，用力吹長一點"], ["i-clock", "按下錄音後停 1 秒再吹"]],
+  ok: [["i-check", "這段錄音通過吹氣偵測與品質篩選"], ["i-cpu", "PEF 控制區間由模型判讀，請在本機版查看"], ["i-chart", "可多吹幾次，練習吹得又長又穩"]],
 };
 function renderActions(k) {
   $("actionList").innerHTML = ACTIONS[k === null ? "x" : k].map(([ic, t]) => `<li><svg class="ic"><use href="#${ic}"/></svg><span>${t}</span></li>`).join("");
@@ -473,8 +502,8 @@ function renderFeedback() {
     : ["fail", `吹氣太接近錄音開頭或結尾（補零比例 ${ch.full.value.toFixed(2)}，需 ≤ 0.4）`, "按下開始後先停 1 秒再吹，吹完停 1 秒再按停止。"]);
   if (live.fromMic && live.clipped) items.push(["review", "錄音有爆音", "音量超過麥克風上限，請稍微遠離麥克風。"]);
   const ok = l1.flag !== "no_blow" && ch.all_pass;
-  items.unshift(ok ? ["pass", "錄音品質合格，可以判讀", "結果請到「判讀」頁查看。"] : ["fail", "這次錄音未達判讀條件", "請依下列建議重新吹氣。"]);
-  say(ok ? "錄音合格！到「判讀」看看結果吧" : "差一點點，照下面的建議再吹一次！", ok ? "happy" : "worry");
+  items.unshift(ok ? ["pass", "錄音品質合格，可以判讀", STATIC ? "線上試用版只檢查錄音品質；PEF 控制區間請在本機版查看。" : "結果請到「判讀」頁查看。"] : ["fail", "這次錄音未達判讀條件", "請依下列建議重新吹氣。"]);
+  say(ok ? (STATIC ? "錄音合格！吹得很棒，這段錄音可以拿來判讀喔" : "錄音合格！到「判讀」看看結果吧") : "差一點點，照下面的建議再吹一次！", ok ? "happy" : "worry");
   const mark = { pass: "通過", review: "注意", fail: "未通過" };
   $("feedbackList").innerHTML = items.map(([lv, t, tip]) => `<li><span class="tag ${lv}">${mark[lv]}</span><div><b>${t}</b>${tip ? `<p>${tip}</p>` : ""}</div></li>`).join("");
   $("feedbackPanel").classList.remove("hidden");
